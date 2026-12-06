@@ -3,6 +3,7 @@
     "name": "Bellavo",
     "slug": "bellavo",
     "version": "1.0.0",
+    "scheme": "bellavo",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -20,6 +21,10 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
