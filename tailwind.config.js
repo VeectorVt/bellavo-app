@@ -8,6 +8,7 @@ module.exports = {
       colors: {
         ink: '#080808',
         panel: '#111111',
+        card: '#151515',
         raised: '#1C1C1C',
         stroke: '#292929',
         accent: '#FF6A00',

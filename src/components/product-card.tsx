@@ -1,117 +1,116 @@
 import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
+import type { Product } from '../types/marketplace';
+import { formatCurrency } from '../types/marketplace';
+import { Icon } from './icon';
 
 type ProductCardProps = {
-  onAdd: () => void;
+  product: Product;
+  onAdd?: (productId: string) => void;
+  showAddButton?: boolean;
 };
 
-export function ProductCard({ onAdd }: ProductCardProps) {
+export function ProductCard({
+  product,
+  onAdd,
+  showAddButton = true,
+}: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
 
   return (
-    <View className="mt-2 overflow-hidden rounded-[19px] border border-stroke bg-panel">
-      <View className="h-44 bg-stone-900">
-        {!imageFailed ? (
+    <View className="overflow-hidden rounded-[24px] border border-white/[0.08] bg-card">
+      <View className="h-52 bg-raised">
+        {product.imageUrl && !imageFailed ? (
           <Image
-            source={{
-              uri: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85',
-            }}
+            source={{ uri: product.imageUrl }}
             onError={() => setImageFailed(true)}
             resizeMode="cover"
             className="h-full w-full"
           />
         ) : (
-          <View className="flex-1 items-center justify-center bg-stone-900">
-            <Text className="text-6xl text-accent">♫</Text>
-            <Text className="text-[9px] font-extrabold tracking-[2px] text-stone-300">
-              BELLAVO AUDIO
+          <View className="flex-1 items-center justify-center">
+            <Icon name="package" size={40} color="#FF7A1A" />
+            <Text className="mt-2 text-[10px] font-semibold tracking-[2px] text-muted">
+              {product.sellerName.toUpperCase()}
             </Text>
           </View>
         )}
-        <View className="absolute left-3 top-3 rounded-xl border border-orange-900 bg-black/80 px-2.5 py-1.5">
-          <Text className="text-[9px] font-extrabold tracking-widest text-orange-300">
-            DESTAQUE
+
+        <View className="absolute left-3 top-3 rounded-full border border-white/10 bg-black/70 px-3 py-1.5">
+          <Text className="text-[9px] font-bold tracking-wider text-orange-200">
+            {product.isFeatured ? 'ESCOLHA DA SEMANA' : product.category.toUpperCase()}
           </Text>
-        </View>
-      </View>
-
-      <View className="p-4">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1">
-            <Text className="mb-1 text-[9px] font-extrabold tracking-widest text-orange-300">
-              BELLAVO AUDIO
-            </Text>
-            <Text className="text-lg font-bold text-white">Fone Bellavo Pro</Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
-            }
-            onPress={() => setIsFavorite((favorite) => !favorite)}
-            className="h-9 w-9 items-center justify-center rounded-full border border-stroke"
-          >
-            <Text className={`text-xl ${isFavorite ? 'text-accent' : 'text-stone-200'}`}>
-              {isFavorite ? '♥' : '♡'}
-            </Text>
-          </Pressable>
-        </View>
-
-        <View className="mt-2 flex-row items-center">
-          <Text className="mr-1 text-sm text-accent">★</Text>
-          <Text className="text-xs font-bold text-white">4,8</Text>
-          <Text className="ml-1 text-[11px] text-muted">(582 avaliações)</Text>
-          <View className="mx-2 h-1 w-1 rounded-full bg-stone-500" />
-          <Text className="text-[10px] text-stone-300">Mais vendido</Text>
-        </View>
-
-        <View className="mt-4 gap-2">
-          <Feature icon="♫" text="Som Hi-Fi com graves profundos" />
-          <Feature icon="ᛒ" text="Bluetooth 5.3" />
-          <Feature icon="▯" text="Até 60h de bateria" />
-          <Feature icon="♩" text="Cancelamento de ruído" />
-        </View>
-
-        <View className="my-4 h-px bg-stroke" />
-
-        <View className="flex-row items-center justify-between">
-          <View>
-            <Text className="text-[23px] font-extrabold tracking-tight text-white">
-              R$ 749,00
-            </Text>
-            <Text className="mt-0.5 text-[10px] text-muted">
-              ou 10x de R$ 74,90 sem juros
-            </Text>
-          </View>
-          <View className="rounded-xl border border-green-900 bg-green-950 px-2 py-1.5">
-            <Text className="text-[9px] font-bold text-green-200">Entrega rápida</Text>
-          </View>
         </View>
 
         <Pressable
           accessibilityRole="button"
-          onPress={onAdd}
-          className="mt-4 h-12 flex-row items-center justify-center rounded-xl bg-accent active:opacity-80"
+          accessibilityLabel={
+            isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
+          }
+          accessibilityState={{ selected: isFavorite }}
+          onPress={() => setIsFavorite((favorite) => !favorite)}
+          className="absolute right-3 top-3 h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/70"
         >
-          <Text className="mr-2 text-2xl text-white">＋</Text>
-          <Text className="text-sm font-extrabold text-white">
-            Adicionar à sacola
-          </Text>
+          <Icon
+            name="heart"
+            size={18}
+            color={isFavorite ? '#FF7A1A' : '#F6F4F0'}
+          />
         </Pressable>
-        <Text className="mt-2 text-center text-[9px] text-muted">
-          Compra segura · pagamento protegido
-        </Text>
       </View>
-    </View>
-  );
-}
 
-function Feature({ icon, text }: { icon: string; text: string }) {
-  return (
-    <View className="flex-row items-center">
-      <Text className="mr-2 w-6 text-center text-base text-stone-200">{icon}</Text>
-      <Text className="text-xs text-stone-300">{text}</Text>
+      <View className="p-4">
+        <View className="mb-1 flex-row items-center">
+          <Icon name="store" size={13} color="#92908A" />
+          <Text className="ml-1.5 text-[10px] font-medium text-muted">
+            {product.sellerName}
+          </Text>
+          {product.rating > 0 ? (
+            <View className="ml-auto flex-row items-center">
+              <Icon name="star" size={12} color="#F6AA52" />
+              <Text className="ml-1 text-[10px] font-semibold text-stone-200">
+                {product.rating.toFixed(1).replace('.', ',')}
+              </Text>
+              <Text className="ml-1 text-[9px] text-muted">
+                ({product.reviewCount})
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        <Text className="text-base font-bold tracking-tight text-white">
+          {product.name}
+        </Text>
+        <Text numberOfLines={2} className="mt-1 text-xs leading-[18px] text-muted">
+          {product.description}
+        </Text>
+
+        <View className="mt-4 flex-row items-end justify-between">
+          <View>
+            {product.previousPrice ? (
+              <Text className="mb-0.5 text-[10px] text-muted line-through">
+                {formatCurrency(product.previousPrice)}
+              </Text>
+            ) : null}
+            <Text className="text-lg font-extrabold tracking-tight text-white">
+              {formatCurrency(product.price)}
+            </Text>
+          </View>
+
+          {showAddButton && onAdd ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Adicionar ${product.name} à sacola`}
+              onPress={() => onAdd(product.id)}
+              className="h-11 flex-row items-center justify-center gap-2 rounded-full bg-accent px-4 active:opacity-80"
+            >
+              <Icon name="plus" size={16} color="#fff" />
+              <Text className="text-xs font-bold text-white">Adicionar</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
     </View>
   );
 }

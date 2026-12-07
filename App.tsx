@@ -1,16 +1,16 @@
 import './global.css';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { CartProvider } from './src/context/cart-context';
-import HomeScreen from './src/screens/home-screen';
+import { MarketplaceProvider } from './src/context/marketplace-context';
+import LoginScreen from './src/screens/login-screen';
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <CartProvider>
+      <MarketplaceProvider>
         <StatusBar style="light" />
-        <HomeScreen />
-      </CartProvider>
+        <LoginScreen />
+      </MarketplaceProvider>
     </SafeAreaProvider>
   );
 }

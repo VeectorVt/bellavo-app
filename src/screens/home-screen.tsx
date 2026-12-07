@@ -12,7 +12,8 @@ import {
 import { AppShell } from '../components/app-shell';
 import { CatalogSearch } from '../components/catalog-search';
 import { ChatMessage, type Message } from '../components/chat-message';
-import { useCart } from '../context/cart-context';
+import { useMarketplace } from '../context/marketplace-context';
+import { featuredProduct } from '../types/marketplace';
 
 const initialMessages: Message[] = [
   { id: 1, role: 'user', text: 'Quero um fone de ouvido premium' },
@@ -32,7 +33,7 @@ export default function HomeScreen() {
   const nextMessageId = useRef(initialMessages.length + 1);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { addItem } = useCart();
+  const { addToCart } = useMarketplace();
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
@@ -68,14 +69,14 @@ export default function HomeScreen() {
   }
 
   function addProductToCart() {
-    addItem();
+    addToCart(featuredProduct.id);
     setNotice('Fone Bellavo Pro adicionado à sua sacola');
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(''), 2600);
   }
 
   return (
-    <AppShell>
+    <AppShell roles={['customer']}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

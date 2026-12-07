@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 import { ProductCard } from './product-card';
+import { featuredProduct } from '../types/marketplace';
 
 export type Message = {
   id: number;
@@ -41,7 +42,12 @@ export function ChatMessage({ message, onAddProduct }: ChatMessageProps) {
             ) : null}
           </View>
         </View>
-        {message.product ? <ProductCard onAdd={onAddProduct} /> : null}
+        {message.product ? (
+          <ProductCard
+            product={featuredProduct}
+            onAdd={onAddProduct}
+          />
+        ) : null}
       </View>
     </View>
   );

@@ -1,7 +1,7 @@
 # Bellavo
 
-Aplicativo mobile de compras da Bellavo, feito com Expo, React Native, Expo
-Router e NativeWind (Tailwind CSS para iOS, Android e web).
+Aplicativo multiplataforma do comércio local Bellavo, feito com Expo, React
+Native, Expo Router e NativeWind (Tailwind CSS para iOS, Android e web).
 
 ## Requisitos
 
@@ -25,21 +25,48 @@ iOS requer macOS. Também estão disponíveis `npm run android`, `npm run ios`
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 ```
 
 ## Rotas
 
 | Caminho | Tela |
 | --- | --- |
-| `/` | Assistente de compras |
-| `/catalog` | Catálogo de produtos |
-| `/cart` | Sacola |
-| `/profile` | Perfil |
+| `/login` | Apresentação e entrada |
+| `/select-role` | Seleção do perfil para a demonstração |
+| `/dashboard` | Painel personalizado por perfil |
+| `/catalog` | Descoberta de produtos ou catálogo do lojista |
+| `/products/new` | Cadastro de produto do lojista |
+| `/cart` | Sacola do cliente |
+| `/deliveries` | Oportunidades e histórico de entrega |
+| `/assistant` | Assistente de compras demonstrativo |
+| `/profile` | Conta e troca de perfil |
 
-As telas são acessíveis pela navegação inferior. A busca do assistente abre o
-catálogo com o termo pesquisado. A sacola compartilha seu contador entre as
-rotas enquanto o aplicativo está aberto.
+A navegação inferior e as telas disponíveis mudam conforme o perfil ativo.
+Páginas protegidas redirecionam visitantes para a tela de entrada. Na prévia,
+as ações de compra, publicação e entrega são mantidas em memória e podem ser
+testadas durante a sessão.
+
+## Perfis disponíveis
+
+- **Cliente:** explora o catálogo, pesquisa produtos, conversa com o
+  assistente e organiza itens na sacola.
+- **Lojista:** acompanha um painel demonstrativo, consulta seus produtos e
+  publica novos itens no catálogo local.
+- **Entregador:** ativa ou pausa sua disponibilidade, aceita entregas e atualiza
+  pedidos para concluídos.
+
+O perfil escolhido é apenas local durante a demonstração. Quando o backend
+estiver disponível, permissões e cadastro de lojistas/entregadores precisarão
+ser confirmados pelo servidor.
+
+## Autenticação Google
+
+A tela apresenta o botão do Google, mas ele não autentica usuários nesta
+versão. Escolha **Conhecer a demonstração** para entrar sem enviar credenciais
+e selecionar um perfil. A integração real depende de um provedor de
+autenticação, IDs OAuth por plataforma, configuração de redirecionamentos e
+validação de sessão com um backend.
 
 ## Estrutura
 
@@ -47,7 +74,8 @@ rotas enquanto o aplicativo está aberto.
 src/
   app/          Rotas e layout raiz do Expo Router
   components/   Componentes compartilhados e reutilizáveis
-  context/      Estado compartilhado da sacola
+  context/      Estado compartilhado da demonstração
+  types/        Perfis, produtos, sacola e entregas
   screens/      Conteúdo de cada tela
 ```
 
@@ -60,7 +88,8 @@ Tailwind.
 
 ## Estado do catálogo
 
-O catálogo, as respostas do assistente, a imagem do produto e a finalização da
-compra são demonstrativos. A integração com backend, autenticação e pagamento
-ainda não está configurada. O contador da sacola é mantido em memória e volta
-a zero quando o aplicativo reinicia.
+O catálogo, as métricas, as rotas de entrega e as respostas do assistente são
+dados ilustrativos. Autenticação, persistência de dados, comunicação com
+lojistas, rastreamento, pagamento, backend e validação de contas ainda não
+estão configurados. Os dados de demonstração são reiniciados ao atualizar o
+aplicativo.
