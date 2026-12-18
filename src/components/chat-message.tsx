@@ -1,21 +1,22 @@
 import { Text, View } from 'react-native';
 import { ProductCard } from './product-card';
-import { featuredProduct } from '../types/marketplace';
+import type { Product } from '../types/marketplace';
 
 export type Message = {
   id: number;
   role: 'user' | 'assistant';
   text: string;
-  product?: boolean;
+  product?: Product;
 };
 
 type ChatMessageProps = {
   message: Message;
-  onAddProduct: () => void;
+  onAddProduct: (productId: string) => void;
 };
 
 export function ChatMessage({ message, onAddProduct }: ChatMessageProps) {
   const isUser = message.role === 'user';
+  const product = message.product;
 
   return (
     <View className={`mb-4 flex-row items-start ${isUser ? 'justify-end' : ''}`}>
@@ -42,10 +43,10 @@ export function ChatMessage({ message, onAddProduct }: ChatMessageProps) {
             ) : null}
           </View>
         </View>
-        {message.product ? (
+        {product ? (
           <ProductCard
-            product={featuredProduct}
-            onAdd={onAddProduct}
+            product={product}
+            onAdd={() => onAddProduct(product.id)}
           />
         ) : null}
       </View>

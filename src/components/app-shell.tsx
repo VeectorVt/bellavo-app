@@ -74,7 +74,7 @@ function AppShellContent({ children }: { children: ReactNode }) {
                 <Text className="text-accent">.</Text>
               </Text>
               <Text className="-mt-0.5 text-[8px] font-semibold tracking-[2.4px] text-muted">
-                {role?.shortTitle.toUpperCase()} · MODO DEMO
+                {role?.shortTitle.toUpperCase()}
               </Text>
             </View>
           </Pressable>

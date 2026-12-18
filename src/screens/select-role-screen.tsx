@@ -1,4 +1,4 @@
-import { Link, Redirect, router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,13 +7,17 @@ import { useMarketplace } from '../context/marketplace-context';
 import { roleDefinitions, type UserRole } from '../types/marketplace';
 
 export default function SelectRoleScreen() {
-  const [selectedRole, setSelectedRole] = useState<UserRole>('customer');
-  const { session, completeDemoSignIn } = useMarketplace();
+  const { session, continueWithoutAccount, changeRole } = useMarketplace();
+  const [selectedRole, setSelectedRole] = useState<UserRole>(
+    session?.role ?? 'customer',
+  );
 
-  if (session) return <Redirect href="/dashboard" />;
-
-  function continueToDemo() {
-    completeDemoSignIn(selectedRole);
+  function continueWithRole() {
+    if (session) {
+      changeRole(selectedRole);
+    } else {
+      continueWithoutAccount(selectedRole);
+    }
     router.replace('/dashboard');
   }
 
@@ -24,10 +28,10 @@ export default function SelectRoleScreen() {
         contentContainerClassName="w-full max-w-xl self-center px-5 pb-8 pt-3"
         showsVerticalScrollIndicator={false}
       >
-        <Link href="/login" asChild>
+        <Link href={session ? '/profile' : '/login'} asChild>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Voltar para o login"
+            accessibilityLabel={session ? 'Voltar para o perfil' : 'Voltar para o login'}
             className="mb-6 h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04]"
           >
             <Icon name="arrow-left" size={19} color="#F6F4F0" />
@@ -41,7 +45,7 @@ export default function SelectRoleScreen() {
           Como você quer usar a Bellavo?
         </Text>
         <Text className="mb-6 mt-2 text-sm leading-5 text-muted">
-          Selecione um perfil para personalizar sua prévia.
+          Escolha o perfil que combina com você. Você pode trocá-lo depois.
         </Text>
 
         <View className="gap-3">
@@ -109,17 +113,9 @@ export default function SelectRoleScreen() {
           })}
         </View>
 
-        <View className="mt-5 flex-row items-start rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
-          <Icon name="shield-check" size={16} color="#9B978E" />
-          <Text className="ml-2.5 flex-1 text-[10px] leading-4 text-muted">
-            Modo de demonstração. No produto final, o perfil comercial será
-            confirmado pela equipe Bellavo.
-          </Text>
-        </View>
-
         <Pressable
           accessibilityRole="button"
-          onPress={continueToDemo}
+          onPress={continueWithRole}
           className="mt-4 h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-accent active:opacity-80"
         >
           <Text className="text-sm font-bold text-white">

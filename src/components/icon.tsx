@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
@@ -128,7 +129,8 @@ export function Icon({
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      accessible={false}
+      accessible={Platform.OS !== 'web' ? false : undefined}
+      accessibilityRole={Platform.OS === 'web' ? 'presentation' : undefined}
     >
       {iconRects[name]?.map((rect, index) => (
         <Rect

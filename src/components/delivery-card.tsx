@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 import type { Delivery } from '../types/marketplace';
 import { formatCurrency } from '../types/marketplace';
@@ -25,12 +26,17 @@ export function DeliveryCard({
   return (
     <View className="rounded-[20px] border border-white/[0.08] bg-card p-4">
       <View className="flex-row items-center">
-        <View className="h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06]">
-          <Icon
-            name={completed ? 'check' : 'package'}
-            size={18}
-            color={completed ? '#80D1A5' : '#FFA85D'}
-          />
+        <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white/[0.06]">
+          {completed ? (
+            <Icon name="check" size={18} color="#80D1A5" />
+          ) : (
+            <Image
+              source={{ uri: delivery.imageUrl }}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              style={{ width: '100%', height: '100%' }}
+            />
+          )}
         </View>
         <View className="ml-3 flex-1">
           <Text className="text-sm font-bold text-white">{delivery.merchant}</Text>

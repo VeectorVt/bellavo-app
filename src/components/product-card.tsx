@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, Text, View } from 'react-native';
 import type { Product } from '../types/marketplace';
 import { formatCurrency } from '../types/marketplace';
 import { Icon } from './icon';
@@ -25,8 +26,10 @@ export function ProductCard({
           <Image
             source={{ uri: product.imageUrl }}
             onError={() => setImageFailed(true)}
-            resizeMode="cover"
-            className="h-full w-full"
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={250}
+            style={{ width: '100%', height: '100%' }}
           />
         ) : (
           <View className="flex-1 items-center justify-center">

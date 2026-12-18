@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Link, Redirect } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AppShell } from '../components/app-shell';
@@ -5,7 +6,6 @@ import { DeliveryCard } from '../components/delivery-card';
 import { Icon } from '../components/icon';
 import { ProductCard } from '../components/product-card';
 import { useMarketplace } from '../context/marketplace-context';
-import { formatCurrency } from '../types/marketplace';
 import { type UserRole } from '../types/marketplace';
 import { CatalogSearch } from '../components/catalog-search';
 import { RouteGuard } from '../components/route-guard';
@@ -60,34 +60,39 @@ function CustomerDashboard() {
           <CatalogSearch />
         </View>
 
-        <View className="mx-5 mb-6 overflow-hidden rounded-[24px] border border-orange-400/10 bg-[#21170F] p-5">
-          <View
-            accessible={false}
-            className="pointer-events-none absolute -right-4 -top-8 h-36 w-36 rounded-full border border-orange-300/10"
+        <View className="mx-5 mb-6 h-[230px] overflow-hidden rounded-[24px] border border-white/10 bg-card">
+          <Image
+            accessibilityLabel="Vitrine de uma loja independente"
+            source={{
+              uri: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&q=85',
+            }}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={300}
+            style={{ width: '100%', height: '100%' }}
           />
-          <View className="flex-row items-center gap-1.5">
-            <Icon name="sparkles" size={14} color="#FFC283" />
-            <Text className="text-[9px] font-bold tracking-[1.6px] text-orange-200">
-              GENTE DAQUI, PRODUTOS ÚNICOS
+          <View className="absolute inset-0 bg-black/45" />
+          <View className="absolute inset-0 justify-end p-5">
+            <View className="flex-row items-center gap-1.5">
+              <Icon name="sparkles" size={14} color="#FFC283" />
+              <Text className="text-[9px] font-bold tracking-[1.6px] text-orange-100">
+                GENTE DAQUI, PRODUTOS ÚNICOS
+              </Text>
+            </View>
+            <Text className="mt-3 max-w-[255px] text-[22px] font-bold leading-[28px] tracking-tight text-white">
+              Mais perto de quem faz.
             </Text>
-          </View>
-          <Text className="mt-3 max-w-[255px] text-[22px] font-bold leading-[28px] tracking-tight text-white">
-            Mais perto de quem faz.
-          </Text>
-          <Text className="mt-1.5 max-w-[230px] text-xs leading-[18px] text-stone-300">
-            Encontre boas histórias e descubra o comércio do seu bairro.
-          </Text>
-          <View className="mt-5 flex-row items-center gap-2">
-            <Link href="/catalog" className="rounded-full bg-accent px-4 py-2.5">
-              <Text className="text-xs font-bold text-white">Explorar lojas</Text>
-            </Link>
-            <Text className="text-[10px] text-stone-400">Curadoria local</Text>
-          </View>
-          <View
-            accessible={false}
-            className="pointer-events-none absolute -bottom-1 right-5 h-20 w-20 items-center justify-center rounded-full border border-orange-300/10"
-          >
-            <Icon name="store" size={33} color="#E79A53" />
+            <Text className="mt-1.5 max-w-[230px] text-xs leading-[18px] text-white/85">
+              Encontre boas histórias e descubra o comércio do seu bairro.
+            </Text>
+            <View className="mt-4 flex-row items-center gap-3">
+              <Link href="/catalog" className="rounded-full bg-accent px-4 py-2.5">
+                <Text className="text-xs font-bold text-white">Explorar lojas</Text>
+              </Link>
+              <Text className="text-[10px] font-medium text-white/80">
+                Curadoria local
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -172,7 +177,7 @@ function MerchantDashboard() {
               Bom dia, {session?.name}.
             </Text>
             <Text className="mt-1 text-xs text-muted">
-              Sua loja está pronta para crescer.
+              Gerencie sua vitrine e divulgue novidades.
             </Text>
           </View>
           <View className="h-11 w-11 items-center justify-center rounded-2xl border border-white/[0.08] bg-card">
@@ -199,74 +204,26 @@ function MerchantDashboard() {
           </Pressable>
         </Link>
 
-        <View className="mt-6 flex-row items-center justify-between">
-          <Text className="text-base font-bold text-white">Visão geral</Text>
-          <Text className="text-[10px] text-muted">ESTE MÊS</Text>
-        </View>
-
-        <View className="mt-3 flex-row gap-2.5">
-          <MetricCard
-            icon="package"
-            label="Produtos ativos"
-            value={`${storeProducts.length}`}
-            detail="no seu catálogo"
-          />
-          <MetricCard
-            icon="delivery"
-            label="Pedidos"
-            value="08"
-            detail="2 aguardando"
-          />
-          <MetricCard
-            icon="dollar"
-            label="Vendas"
-            value="R$ 2,4k"
-            detail="demonstração"
-          />
-        </View>
-
         <View className="mt-6 rounded-[22px] border border-white/[0.08] bg-card p-4">
-          <View className="flex-row items-center justify-between">
-            <View>
-              <Text className="text-sm font-bold text-white">
-                Desempenho da loja
-              </Text>
-              <Text className="mt-1 text-[10px] text-muted">
-                Visualizações nos últimos 7 dias
-              </Text>
-            </View>
-            <View className="flex-row items-center gap-1 rounded-full bg-emerald-400/[0.10] px-2 py-1">
-              <Icon name="arrow-right" size={11} color="#7CDAA1" />
-              <Text className="text-[9px] font-bold text-emerald-200">18%</Text>
-            </View>
+          <Text className="text-[10px] font-semibold tracking-wider text-muted">
+            PRODUTOS NA SUA VITRINE
+          </Text>
+          <View className="mt-2 flex-row items-baseline">
+            <Text className="text-[30px] font-extrabold tracking-tight text-white">
+              {storeProducts.length}
+            </Text>
+            <Text className="ml-2 text-xs text-stone-300">
+              {storeProducts.length === 1 ? 'produto publicado' : 'produtos publicados'}
+            </Text>
           </View>
-          <View className="mt-5 h-[105px] flex-row items-end justify-around">
-            {[36, 55, 42, 75, 58, 88, 100].map((height, index) => (
-              <View key={index} className="h-full flex-1 justify-end px-1.5">
-                <View
-                  className={`w-full rounded-t-md ${
-                    index === 6 ? 'bg-accent' : 'bg-orange-400/25'
-                  }`}
-                  style={{ height: `${height}%` }}
-                />
-              </View>
-            ))}
-          </View>
-          <View className="mt-2 flex-row justify-around">
-            {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((day) => (
-              <Text
-                key={day}
-                className="flex-1 text-center text-[8px] text-muted"
-              >
-                {day}
-              </Text>
-            ))}
-          </View>
+          <Text className="mt-1 text-[10px] text-muted">
+            Os produtos da sua loja aparecem no catálogo Bellavo.
+          </Text>
         </View>
 
         <View className="mt-7 mb-3 flex-row items-center justify-between">
           <View>
-            <Text className="text-base font-bold text-white">Seu catálogo</Text>
+            <Text className="text-base font-bold text-white">Produtos publicados</Text>
             <Text className="mt-1 text-[10px] text-muted">
               Produtos que você publicou
             </Text>
@@ -309,10 +266,6 @@ function CourierDashboard() {
     (delivery) => delivery.status === 'available',
   );
   const canAcceptDelivery = isAvailableForDeliveries && !activeDelivery;
-  const earnings = deliveries
-    .filter((delivery) => delivery.status === 'delivered')
-    .reduce((total, delivery) => total + delivery.fee, 0);
-
   return (
     <AppShell roles={['courier']}>
       <ScrollView
@@ -332,28 +285,6 @@ function CourierDashboard() {
           </View>
           <View className="h-11 w-11 items-center justify-center rounded-2xl border border-white/[0.08] bg-card">
             <Icon name="truck" size={20} color="#FF9D4C" />
-          </View>
-        </View>
-
-        <View className="mt-5 rounded-[22px] border border-white/[0.08] bg-card p-4">
-          <View className="flex-row items-center justify-between">
-            <View>
-              <Text className="text-[10px] font-semibold tracking-wider text-muted">
-                GANHOS NA DEMONSTRAÇÃO
-              </Text>
-              <Text className="mt-1 text-[27px] font-bold tracking-tight text-white">
-                {formatCurrency(earnings)}
-              </Text>
-            </View>
-            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/[0.1]">
-              <Icon name="dollar" size={21} color="#81D6A5" />
-            </View>
-          </View>
-          <View className="mt-4 border-t border-white/[0.07] pt-3">
-            <Text className="text-[10px] leading-4 text-muted">
-              Os valores exibidos são ilustrativos; os ganhos reais serão
-              calculados pelo sistema de entregas.
-            </Text>
           </View>
         </View>
 
@@ -413,7 +344,9 @@ function CourierDashboard() {
               Perto de você
             </Text>
             <Text className="mt-1 text-[10px] text-muted">
-              {openDeliveries.length} oportunidades para conhecer
+              {openDeliveries.length === 0
+                ? 'Novas oportunidades aparecerão aqui'
+                : `${openDeliveries.length} oportunidades disponíveis`}
             </Text>
           </View>
           <Link href="/deliveries">
@@ -440,7 +373,7 @@ function CourierDashboard() {
               activeDelivery
                 ? 'Conclua sua entrega em andamento antes de aceitar outra.'
                 : isAvailableForDeliveries
-                  ? 'Novas entregas aparecerão aqui em breve.'
+                  ? 'Novas oportunidades aparecerão aqui quando estiverem disponíveis.'
                   : 'Volte a ficar disponível para encontrar novas entregas.'
             }
           />
@@ -463,33 +396,6 @@ function RoleEyebrow({ role }: { role: UserRole }) {
       />
       <Text className="text-[9px] font-bold tracking-[1.6px] text-orange-300">
         {label}
-      </Text>
-    </View>
-  );
-}
-
-function MetricCard({
-  icon,
-  label,
-  value,
-  detail,
-}: {
-  icon: 'package' | 'delivery' | 'dollar';
-  label: string;
-  value: string;
-  detail: string;
-}) {
-  return (
-    <View className="min-h-[108px] flex-1 rounded-2xl border border-white/[0.08] bg-card p-3">
-      <Icon name={icon} size={16} color="#FFA85D" />
-      <Text numberOfLines={1} className="mt-3 text-[9px] font-medium text-muted">
-        {label}
-      </Text>
-      <Text numberOfLines={1} className="mt-0.5 text-[17px] font-extrabold text-white">
-        {value}
-      </Text>
-      <Text numberOfLines={1} className="mt-0.5 text-[8px] text-muted">
-        {detail}
       </Text>
     </View>
   );

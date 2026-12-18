@@ -23,7 +23,9 @@ type MarketplaceContextValue = {
   cartItems: CartItem[];
   deliveries: Delivery[];
   isAvailableForDeliveries: boolean;
-  completeDemoSignIn: (role: UserRole) => void;
+  continueWithoutAccount: (role: UserRole) => void;
+  signInWithGoogle: (profile: GoogleProfile) => void;
+  changeRole: (role: UserRole) => void;
   signOut: () => void;
   addProduct: (product: NewProduct) => void;
   addToCart: (productId: string) => void;
@@ -31,6 +33,13 @@ type MarketplaceContextValue = {
   acceptDelivery: (deliveryId: string) => void;
   completeDelivery: (deliveryId: string) => void;
   toggleCourierAvailability: () => void;
+};
+
+export type GoogleProfile = {
+  subject: string;
+  name: string;
+  email: string;
+  avatarUrl?: string;
 };
 
 const MarketplaceContext = createContext<MarketplaceContextValue | null>(null);
@@ -42,13 +51,36 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
   const [deliveries, setDeliveries] = useState(initialDeliveries);
   const [isAvailableForDeliveries, setIsAvailableForDeliveries] = useState(true);
 
-  const completeDemoSignIn = useCallback((role: UserRole) => {
+  const continueWithoutAccount = useCallback((role: UserRole) => {
     setSession({
-      name: 'Victor',
-      businessName: role === 'merchant' ? 'Ateliê Victor' : undefined,
+      name: 'Visitante',
+      businessName: role === 'merchant' ? 'Minha loja' : undefined,
       role,
-      authProvider: 'demo',
+      authProvider: 'guest',
     });
+  }, []);
+
+  const signInWithGoogle = useCallback((profile: GoogleProfile) => {
+    setSession({
+      ...profile,
+      role: 'customer',
+      authProvider: 'google',
+    });
+  }, []);
+
+  const changeRole = useCallback((role: UserRole) => {
+    setSession((current) =>
+      current
+        ? {
+            ...current,
+            role,
+            businessName:
+              role === 'merchant'
+                ? current.businessName ?? 'Minha loja'
+                : undefined,
+          }
+        : current,
+    );
   }, []);
 
   const signOut = useCallback(() => {
@@ -135,7 +167,9 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       cartItems,
       deliveries,
       isAvailableForDeliveries,
-      completeDemoSignIn,
+      continueWithoutAccount,
+      signInWithGoogle,
+      changeRole,
       signOut,
       addProduct,
       addToCart,
@@ -150,7 +184,9 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       cartItems,
       deliveries,
       isAvailableForDeliveries,
-      completeDemoSignIn,
+      continueWithoutAccount,
+      signInWithGoogle,
+      changeRole,
       signOut,
       addProduct,
       addToCart,

@@ -135,13 +135,6 @@ export default function NewProductScreen() {
               multiline
             />
 
-            <View className="flex-row items-start rounded-xl border border-white/[0.06] bg-white/[0.03] p-3">
-              <Icon name="shield-check" size={16} color="#99958B" />
-              <Text className="ml-2.5 flex-1 text-[10px] leading-4 text-muted">
-                Os dados serão exibidos no catálogo de demonstração e ainda não
-                serão salvos em uma loja online.
-              </Text>
-            </View>
           </View>
 
           <Pressable
@@ -151,7 +144,7 @@ export default function NewProductScreen() {
           >
             <Icon name="plus" size={18} color="#fff" />
             <Text className="text-sm font-bold text-white">
-              Publicar na demonstração
+              Publicar produto
             </Text>
           </Pressable>
         </ScrollView>

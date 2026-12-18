@@ -13,17 +13,14 @@ import { AppShell } from '../components/app-shell';
 import { CatalogSearch } from '../components/catalog-search';
 import { ChatMessage, type Message } from '../components/chat-message';
 import { useMarketplace } from '../context/marketplace-context';
-import { featuredProduct } from '../types/marketplace';
+import type { Product } from '../types/marketplace';
 
 const initialMessages: Message[] = [
-  { id: 1, role: 'user', text: 'Quero um fone de ouvido premium' },
   {
-    id: 2,
+    id: 1,
     role: 'assistant',
-    text: 'Encontrei uma opção premium que pode te interessar!',
-    product: true,
+    text: 'O que você está procurando? Busco opções no catálogo da Bellavo.',
   },
-  { id: 3, role: 'assistant', text: 'Posso te ajudar com mais alguma coisa?' },
 ];
 
 export default function HomeScreen() {
@@ -33,7 +30,7 @@ export default function HomeScreen() {
   const nextMessageId = useRef(initialMessages.length + 1);
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const { addToCart } = useMarketplace();
+  const { addToCart, products, session } = useMarketplace();
 
   useEffect(() => {
     scrollRef.current?.scrollToEnd({ animated: true });
@@ -50,7 +47,7 @@ export default function HomeScreen() {
     const text = query.trim();
     if (!text) return;
 
-    const isHeadphoneSearch = /fone|ouvido|headphone/i.test(text);
+    const matchedProduct = findMatchingProduct(products, text);
     const id = nextMessageId.current;
     nextMessageId.current += 2;
     setMessages((current) => [
@@ -59,18 +56,21 @@ export default function HomeScreen() {
       {
         id: id + 1,
         role: 'assistant',
-        text: isHeadphoneSearch
-          ? 'Achei esta opção no nosso catálogo de demonstração:'
-          : 'Estou em modo demonstração. Assim que o catálogo estiver integrado, vou buscar opções reais para você.',
-        product: isHeadphoneSearch,
+        text: matchedProduct
+          ? 'Encontrei esta opção no catálogo:'
+          : 'Não encontrei esse produto. Tente buscar por nome, categoria ou loja.',
+        product: matchedProduct,
       },
     ]);
     setQuery('');
   }
 
-  function addProductToCart() {
-    addToCart(featuredProduct.id);
-    setNotice('Fone Bellavo Pro adicionado à sua sacola');
+  function addProductToCart(productId: string) {
+    const product = products.find((candidate) => candidate.id === productId);
+    if (!product) return;
+
+    addToCart(productId);
+    setNotice(`${product.name} adicionado à sua sacola`);
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(''), 2600);
   }
@@ -91,10 +91,10 @@ export default function HomeScreen() {
         >
           <View className="mb-6 px-1">
             <Text className="mb-2 text-[10px] font-extrabold tracking-[1.8px] text-orange-300">
-              SEU ASSISTENTE DE COMPRAS
+              BUSCA NO CATÁLOGO
             </Text>
             <Text className="text-xl font-bold tracking-tight text-white">
-              Oi, Victor. O que você procura?
+              Oi, {session?.name}. O que você procura?
             </Text>
           </View>
 
@@ -105,12 +105,6 @@ export default function HomeScreen() {
               onAddProduct={addProductToCart}
             />
           ))}
-
-          <View className="items-center pb-2">
-            <Text className="text-center text-[9px] text-muted">
-              Respostas e catálogo ilustrativos · integração com backend pendente
-            </Text>
-          </View>
         </ScrollView>
 
         {notice ? (
@@ -125,7 +119,7 @@ export default function HomeScreen() {
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={sendMessage}
-            placeholder="Digite sua mensagem..."
+            placeholder="Nome, categoria ou loja..."
             placeholderTextColor="#888783"
             returnKeyType="send"
             className="flex-1 py-3 text-sm text-white"
@@ -142,4 +136,32 @@ export default function HomeScreen() {
       </KeyboardAvoidingView>
     </AppShell>
   );
+}
+
+function findMatchingProduct(products: Product[], query: string) {
+  const terms = query
+    .toLocaleLowerCase('pt-BR')
+    .split(/\s+/)
+    .filter((term) => term.length >= 3);
+
+  if (terms.length === 0) return undefined;
+
+  return products
+    .map((product) => {
+      const searchableText = [
+        product.name,
+        product.category,
+        product.description,
+        product.sellerName,
+      ]
+        .join(' ')
+        .toLocaleLowerCase('pt-BR');
+
+      return {
+        product,
+        score: terms.filter((term) => searchableText.includes(term)).length,
+      };
+    })
+    .filter((result) => result.score > 0)
+    .sort((left, right) => right.score - left.score)[0]?.product;
 }

@@ -102,15 +102,6 @@ export default function CatalogScreen() {
           </ScrollView>
         ) : null}
 
-        {isMerchant ? (
-          <View className="mt-4 flex-row items-center rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 py-2.5">
-            <Icon name="sparkles" size={15} color="#FFAC68" />
-            <Text className="ml-2 flex-1 text-[10px] leading-4 text-stone-300">
-              Seus produtos publicados estão visíveis apenas nesta prévia.
-            </Text>
-          </View>
-        ) : null}
-
         {matchingProducts.length > 0 ? (
           <View className="mt-5 gap-4">
             {matchingProducts.map((product) => (
@@ -146,11 +137,6 @@ export default function CatalogScreen() {
           </View>
         )}
 
-        <Text className="mt-5 text-center text-[9px] text-muted">
-          {isMerchant
-            ? 'Catálogo da loja · dados de demonstração'
-            : 'Produtos, avaliações e preços ilustrativos'}
-        </Text>
       </ScrollView>
     </AppShell>
   );

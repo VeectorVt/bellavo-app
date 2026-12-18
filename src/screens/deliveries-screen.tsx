@@ -36,7 +36,7 @@ export default function DeliveriesScreen() {
           Central de entregas
         </Text>
         <Text className="mt-1.5 text-xs leading-[18px] text-muted">
-          Escolha uma entrega para acompanhar. Valores e rotas são demonstrativos.
+          Acompanhe pedidos em andamento e encontre oportunidades na sua região.
         </Text>
 
         {active.length > 0 ? (
@@ -53,9 +53,11 @@ export default function DeliveriesScreen() {
           title="Disponíveis"
           subtitle={
             isAvailableForDeliveries
-                ? active.length > 0
-                  ? 'Conclua sua entrega em andamento primeiro'
-                  : `${available.length} oportunidades para conhecer`
+              ? active.length > 0
+                ? 'Conclua sua entrega em andamento primeiro'
+                : available.length > 0
+                  ? `${available.length} oportunidades disponíveis`
+                  : 'Novas oportunidades aparecerão aqui'
               : 'Você está em pausa'
           }
             deliveries={
@@ -75,7 +77,7 @@ export default function DeliveriesScreen() {
               active.length > 0
                 ? 'Conclua sua entrega atual antes de aceitar outro pedido.'
                 : isAvailableForDeliveries
-                  ? 'Não há novas entregas na região agora.'
+                  ? 'Novas oportunidades aparecerão aqui quando estiverem disponíveis.'
                   : 'Fique disponível para receber novas oportunidades.'
           }
         />

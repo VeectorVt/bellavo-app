@@ -14,24 +14,24 @@ export const roleDefinitions: RoleDefinition[] = [
     id: 'customer',
     title: 'Quero comprar',
     shortTitle: 'Cliente',
-    description: 'Descubra produtos de lojas locais e receba em casa.',
-    benefits: ['Explore lojas próximas', 'Acompanhe seus pedidos'],
+    description: 'Descubra produtos de lojas locais e monte sua sacola.',
+    benefits: ['Explore lojas locais', 'Monte sua sacola'],
     icon: 'bag',
   },
   {
     id: 'merchant',
     title: 'Quero vender',
     shortTitle: 'Lojista',
-    description: 'Divulgue seus produtos e acompanhe o desempenho da loja.',
-    benefits: ['Publique seu catálogo', 'Gerencie seus produtos'],
+    description: 'Divulgue seus produtos e organize a vitrine da sua loja.',
+    benefits: ['Divulgue seus produtos', 'Organize sua vitrine'],
     icon: 'store',
   },
   {
     id: 'courier',
     title: 'Quero entregar',
     shortTitle: 'Entregador',
-    description: 'Encontre entregas na sua região e acompanhe seus ganhos.',
-    benefits: ['Escolha entregas disponíveis', 'Organize suas entregas'],
+    description: 'Acompanhe entregas disponíveis e pedidos aceitos na sua região.',
+    benefits: ['Encontre oportunidades', 'Acompanhe entregas aceitas'],
     icon: 'truck',
   },
 ];
@@ -69,13 +69,17 @@ export type Delivery = {
   distance: string;
   fee: number;
   status: DeliveryStatus;
+  imageUrl: string;
 };
 
 export type UserSession = {
+  subject?: string;
   name: string;
+  email?: string;
+  avatarUrl?: string;
   businessName?: string;
   role: UserRole;
-  authProvider: 'demo';
+  authProvider: 'guest' | 'google';
 };
 
 export const featuredProduct: Product = {
@@ -104,6 +108,8 @@ export const initialProducts: Product[] = [
     price: 74,
     rating: 4.9,
     reviewCount: 24,
+    imageUrl:
+      'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=80',
   },
   {
     id: 'lavender-essential-oil',
@@ -114,6 +120,8 @@ export const initialProducts: Product[] = [
     price: 68.9,
     rating: 4.9,
     reviewCount: 86,
+    imageUrl:
+      'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=80',
   },
   {
     id: 'crossbody-bag',
@@ -124,35 +132,12 @@ export const initialProducts: Product[] = [
     price: 289,
     rating: 4.7,
     reviewCount: 41,
+    imageUrl:
+      'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80',
   },
 ];
 
-export const initialDeliveries: Delivery[] = [
-  {
-    id: 'BB-2048',
-    merchant: 'Bellavo Audio',
-    neighborhood: 'Pinheiros',
-    distance: '1,4 km',
-    fee: 12.5,
-    status: 'available',
-  },
-  {
-    id: 'BB-2047',
-    merchant: 'Casa Botânica',
-    neighborhood: 'Vila Madalena',
-    distance: '2,1 km',
-    fee: 16,
-    status: 'available',
-  },
-  {
-    id: 'BB-2046',
-    merchant: 'Ateliê Aurora',
-    neighborhood: 'Jardins',
-    distance: '3,2 km',
-    fee: 21,
-    status: 'delivered',
-  },
-];
+export const initialDeliveries: Delivery[] = [];
 
 export function formatCurrency(value: number) {
   return value.toLocaleString('pt-BR', {

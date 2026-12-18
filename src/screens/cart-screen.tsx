@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { AppShell } from '../components/app-shell';
 import { Icon } from '../components/icon';
 import { useMarketplace } from '../context/marketplace-context';
@@ -46,8 +47,9 @@ export default function CartScreen() {
                     {product.imageUrl ? (
                       <Image
                         source={{ uri: product.imageUrl }}
-                        resizeMode="cover"
-                        className="h-full w-full"
+                        contentFit="cover"
+                        cachePolicy="memory-disk"
+                        style={{ width: '100%', height: '100%' }}
                       />
                     ) : (
                       <Icon name="package" size={23} color="#FF9D4C" />
@@ -109,17 +111,14 @@ export default function CartScreen() {
               className="mt-4 h-14 items-center justify-center rounded-2xl bg-accent"
             >
               <Text className="text-sm font-bold text-white">
-                Continuar para a demonstração
+                Ir para pagamento
               </Text>
             </Pressable>
             {checkoutNotice ? (
-              <Text className="mt-2 text-center text-[10px] text-orange-200">
-                O checkout em modo demonstração não realiza cobranças.
+              <Text accessibilityRole="alert" className="mt-2 text-center text-[10px] text-orange-200">
+                O pagamento ainda não está disponível. Seu pedido não foi enviado.
               </Text>
             ) : null}
-            <Text className="mt-2 text-center text-[10px] text-muted">
-              A finalização será ativada com a integração de pagamentos.
-            </Text>
           </>
         ) : (
           <View className="mt-6 items-center rounded-[24px] border border-white/[0.08] bg-card px-6 py-10">
