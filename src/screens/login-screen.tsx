@@ -12,8 +12,20 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 import { Icon } from '../components/icon';
-import { getGoogleClientId, getGoogleRedirectUri, googleDiscovery } from '../auth/google-auth';
+import {
+  BreathingFloat,
+  FadeInView,
+  LiveDot,
+  ScalePressable,
+} from '../components/motion';
+import { AmbientGlow, PhotoScrim } from '../components/surface-glow';
+import {
+  getGoogleClientId,
+  getGoogleRedirectUri,
+  googleDiscovery,
+} from '../auth/google-auth';
 import { useMarketplace } from '../context/marketplace-context';
+import { useAppTheme } from '../context/theme-context';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -24,6 +36,8 @@ export default function LoginScreen() {
   const [notice, setNotice] = useState('');
   const [isSigningIn, setIsSigningIn] = useState(false);
   const { session, signInWithGoogle } = useMarketplace();
+  const { theme } = useAppTheme();
+  const dark = theme === 'dark';
   const googleClientId = getGoogleClientId();
   const redirectUri = getGoogleRedirectUri();
   const [request, , promptAsync] = AuthSession.useAuthRequest(
@@ -114,45 +128,106 @@ export default function LoginScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-ink">
+    <SafeAreaView className={`flex-1 ${dark ? 'bg-ink' : 'bg-[#F7F7F5]'}`}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: -60,
+          left: -40,
+          right: -40,
+          height: 260,
+        }}
+      >
+        <AmbientGlow
+          color="#FF6A00"
+          opacity={dark ? 0.14 : 0.08}
+          cx="30%"
+          cy="45%"
+          r="55%"
+        />
+      </View>
+
       <ScrollView
         className="flex-1"
         contentContainerClassName="w-full max-w-xl flex-grow self-center px-5 pb-8 pt-2"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="mb-5 flex-row items-center justify-between px-1">
-          <Text className="text-[30px] font-black italic leading-9 tracking-[-1.8px] text-white">
+        <FadeInView delay={0} offsetY={8} className="mb-5 flex-row items-center justify-between px-1">
+          <Text
+            className={`text-[30px] font-black italic leading-9 tracking-[-1.8px] ${
+              dark ? 'text-white' : 'text-[#242424]'
+            }`}
+          >
             bellavo<Text className="text-accent">.</Text>
           </Text>
-          <View className="flex-row items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-3 py-2">
-            <Icon name="map-pin" size={12} color="#FFB273" />
-            <Text className="text-[9px] font-semibold tracking-wider text-stone-200">
+          <View
+            className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${
+              dark
+                ? 'border-white/10 bg-white/[0.05]'
+                : 'border-[#E8E5E0] bg-white'
+            }`}
+          >
+            <Icon name="map-pin" size={12} color={dark ? '#FFB273' : '#FF6A00'} />
+            <Text
+              className={`text-[9px] font-semibold tracking-wider ${
+                dark ? 'text-stone-200' : 'text-[#444444]'
+              }`}
+            >
               SÃO PAULO, SP
             </Text>
           </View>
-        </View>
+        </FadeInView>
 
-        <View className="h-[340px] overflow-hidden rounded-[30px] border border-white/10 bg-card">
+        <FadeInView
+          delay={80}
+          offsetY={16}
+          className={`h-[340px] overflow-hidden rounded-[30px] border ${
+            dark ? 'border-white/10 bg-card' : 'border-[#E5E2DC] bg-[#1A1A1A]'
+          }`}
+          style={{
+            shadowColor: dark ? '#FF6A00' : '#000',
+            shadowOpacity: dark ? 0.12 : 0.14,
+            shadowRadius: 18,
+            shadowOffset: { width: 0, height: 8 },
+            elevation: 6,
+          }}
+        >
           <Image
             accessibilityLabel="Interior acolhedor de uma loja local"
             source={{ uri: shopImage }}
             contentFit="cover"
             cachePolicy="memory-disk"
-            transition={350}
+            transition={450}
             style={{ width: '100%', height: '100%' }}
           />
-          <View className="absolute inset-0 bg-black/35" />
-          <View className="absolute left-4 top-4 flex-row items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-2">
-            <View className="h-1.5 w-1.5 rounded-full bg-orange-300" />
+          <PhotoScrim topOpacity={0.18} midOpacity={0.32} bottomOpacity={0.86} />
+          <View className="absolute left-4 top-4 flex-row items-center gap-2 rounded-full border border-white/20 bg-black/45 px-3 py-2">
+            <LiveDot color="#FFB273" size={6} />
             <Text className="text-[9px] font-bold tracking-[1.4px] text-white">
               ESCOLHAS COM IDENTIDADE
             </Text>
           </View>
           <View className="absolute bottom-0 left-0 right-0 p-5">
-            <View className="mb-3 h-9 w-9 items-center justify-center rounded-full bg-accent">
-              <Icon name="sparkles" size={18} color="#fff" />
-            </View>
+            <BreathingFloat
+              distance={3}
+              duration={2800}
+              wrapperStyle={{ marginBottom: 12, alignSelf: 'flex-start' }}
+            >
+              <View
+                className="h-9 w-9 items-center justify-center rounded-full bg-accent"
+                style={{
+                  shadowColor: '#FF6A00',
+                  shadowOpacity: 0.55,
+                  shadowRadius: 10,
+                  shadowOffset: { width: 0, height: 3 },
+                  elevation: 5,
+                }}
+              >
+                <Icon name="sparkles" size={18} color="#fff" />
+              </View>
+            </BreathingFloat>
             <Text className="max-w-[300px] text-[30px] font-bold leading-[36px] tracking-[-0.8px] text-white">
               O melhor do seu bairro,{' '}
               <Text className="text-orange-200">mais perto.</Text>
@@ -161,22 +236,42 @@ export default function LoginScreen() {
               Descubra lojas independentes e produtos feitos por gente daqui.
             </Text>
           </View>
-        </View>
+        </FadeInView>
 
-        <View className="mt-6">
-          <Text className="text-[22px] font-bold tracking-tight text-white">
+        <FadeInView delay={180} offsetY={16} className="mt-6">
+          <Text
+            className={`text-[22px] font-bold tracking-tight ${
+              dark ? 'text-white' : 'text-[#242424]'
+            }`}
+          >
             Entre e sinta-se em casa.
           </Text>
-          <Text className="mt-1.5 text-xs leading-[18px] text-muted">
+          <Text
+            className={`mt-1.5 text-xs leading-[18px] ${
+              dark ? 'text-muted' : 'text-[#666666]'
+            }`}
+          >
             Salve seus achados e acompanhe tudo em um só lugar.
           </Text>
 
-          <Pressable
+          <ScalePressable
+            scaleTo={0.97}
             accessibilityRole="button"
             accessibilityState={{ disabled: isSigningIn || !request }}
             disabled={isSigningIn}
             onPress={handleGoogleSignIn}
-            className="mt-5 h-14 flex-row items-center justify-center gap-3 rounded-2xl bg-white active:opacity-80"
+            className={`mt-5 h-14 flex-row items-center justify-center gap-3 rounded-2xl border ${
+              dark
+                ? 'border-white/10 bg-white'
+                : 'border-[#E5E2DC] bg-white'
+            }`}
+            style={{
+              shadowColor: '#000',
+              shadowOpacity: dark ? 0.2 : 0.06,
+              shadowRadius: 10,
+              shadowOffset: { width: 0, height: 3 },
+              elevation: 3,
+            }}
           >
             {isSigningIn ? (
               <ActivityIndicator color="#4285F4" />
@@ -188,34 +283,98 @@ export default function LoginScreen() {
             <Text className="text-sm font-bold text-[#161616]">
               {isSigningIn ? 'Conectando com Google...' : 'Continuar com Google'}
             </Text>
-          </Pressable>
+          </ScalePressable>
+
+          <View className="mt-3 flex-row gap-2">
+            {[
+              { icon: 'store' as const, label: 'Lojas locais' },
+              { icon: 'sparkles' as const, label: 'Busca com IA' },
+              { icon: 'delivery' as const, label: 'Entrega rápida' },
+            ].map((item) => (
+              <View
+                key={item.label}
+                className={`flex-1 items-center rounded-2xl border px-2 py-3 ${
+                  dark
+                    ? 'border-white/[0.08] bg-white/[0.03]'
+                    : 'border-[#E8E5E0] bg-white'
+                }`}
+              >
+                <View
+                  className="h-8 w-8 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: dark ? 'rgba(255,106,0,0.12)' : '#FFF3EA' }}
+                >
+                  <Icon
+                    name={item.icon}
+                    size={15}
+                    color={dark ? '#FFB273' : '#E05800'}
+                  />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  className={`mt-2 text-[9px] font-bold ${
+                    dark ? 'text-stone-300' : 'text-[#555555]'
+                  }`}
+                >
+                  {item.label}
+                </Text>
+              </View>
+            ))}
+          </View>
 
           {notice ? (
-            <View
-              accessibilityRole="alert"
-              className="mt-3 flex-row items-start rounded-xl border border-orange-400/20 bg-orange-400/[0.08] px-3.5 py-3"
-            >
-              <Icon name="shield-check" size={17} color="#FFB273" />
-              <Text className="ml-2.5 flex-1 text-xs leading-[18px] text-orange-100">
-                {notice}
-              </Text>
-            </View>
+            <FadeInView duration={260} offsetY={6}>
+              <View
+                accessibilityRole="alert"
+                className={`mt-3 flex-row items-start rounded-xl border px-3.5 py-3 ${
+                  dark
+                    ? 'border-orange-400/20 bg-orange-400/[0.08]'
+                    : 'border-orange-200 bg-orange-50'
+                }`}
+              >
+                <Icon
+                  name="shield-check"
+                  size={17}
+                  color={dark ? '#FFB273' : '#E05800'}
+                />
+                <Text
+                  className={`ml-2.5 flex-1 text-xs leading-[18px] ${
+                    dark ? 'text-orange-100' : 'text-[#8C3700]'
+                  }`}
+                >
+                  {notice}
+                </Text>
+              </View>
+            </FadeInView>
           ) : null}
 
           <View className="my-4 flex-row items-center gap-3">
-            <View className="h-px flex-1 bg-white/10" />
+            <View className={`h-px flex-1 ${dark ? 'bg-white/10' : 'bg-[#E5E2DC]'}`} />
             <Text className="text-[9px] font-medium tracking-[1.4px] text-muted">
               OU
             </Text>
-            <View className="h-px flex-1 bg-white/10" />
+            <View className={`h-px flex-1 ${dark ? 'bg-white/10' : 'bg-[#E5E2DC]'}`} />
           </View>
 
           <Link href="/select-role" asChild>
-            <Pressable className="h-14 flex-row items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.04] active:bg-white/[0.08]">
-              <Text className="text-sm font-bold text-white">
+            <Pressable
+              className={`h-14 flex-row items-center justify-center gap-2 rounded-2xl border active:scale-[0.98] ${
+                dark
+                  ? 'border-white/15 bg-white/[0.04] active:bg-white/[0.08]'
+                  : 'border-[#DCD9D2] bg-white active:bg-[#F3F1EC]'
+              }`}
+            >
+              <Text
+                className={`text-sm font-bold ${
+                  dark ? 'text-white' : 'text-[#242424]'
+                }`}
+              >
                 Explorar sem entrar
               </Text>
-              <Icon name="arrow-right" size={17} color="#F6F4F0" />
+              <Icon
+                name="arrow-right"
+                size={17}
+                color={dark ? '#F6F4F0' : '#242424'}
+              />
             </Pressable>
           </Link>
 
@@ -225,7 +384,7 @@ export default function LoginScreen() {
               Você pode conhecer a Bellavo sem criar uma conta.
             </Text>
           </View>
-        </View>
+        </FadeInView>
       </ScrollView>
     </SafeAreaView>
   );

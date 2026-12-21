@@ -70,6 +70,8 @@ export type Delivery = {
   fee: number;
   status: DeliveryStatus;
   imageUrl: string;
+  estimatedArrival?: string;
+  itemCount?: number;
 };
 
 export type UserSession = {
@@ -137,7 +139,44 @@ export const initialProducts: Product[] = [
   },
 ];
 
-export const initialDeliveries: Delivery[] = [];
+export const initialDeliveries: Delivery[] = [
+  {
+    id: '1024',
+    merchant: 'Bellavo Audio',
+    neighborhood: 'Pinheiros',
+    distance: '1,8 km',
+    fee: 12.9,
+    status: 'available',
+    imageUrl:
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80',
+    estimatedArrival: '18-25 min',
+    itemCount: 2,
+  },
+  {
+    id: '1025',
+    merchant: 'Ateliê Victor',
+    neighborhood: 'Vila Madalena',
+    distance: '2,4 km',
+    fee: 14.5,
+    status: 'available',
+    imageUrl:
+      'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=500&q=80',
+    estimatedArrival: '22-30 min',
+    itemCount: 1,
+  },
+  {
+    id: '1026',
+    merchant: 'Casa Botânica',
+    neighborhood: 'Perdizes',
+    distance: '3,1 km',
+    fee: 16,
+    status: 'available',
+    imageUrl:
+      'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=500&q=80',
+    estimatedArrival: '28-35 min',
+    itemCount: 3,
+  },
+];
 
 export function formatCurrency(value: number) {
   return value.toLocaleString('pt-BR', {

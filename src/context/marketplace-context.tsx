@@ -30,6 +30,7 @@ type MarketplaceContextValue = {
   addProduct: (product: NewProduct) => void;
   addToCart: (productId: string) => void;
   removeFromCart: (productId: string) => void;
+  clearCart: () => void;
   acceptDelivery: (deliveryId: string) => void;
   completeDelivery: (deliveryId: string) => void;
   toggleCourierAvailability: () => void;
@@ -132,6 +133,10 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const clearCart = useCallback(() => {
+    setCartItems([]);
+  }, []);
+
   const acceptDelivery = useCallback((deliveryId: string) => {
     setDeliveries((current) => {
       if (current.some((delivery) => delivery.status === 'accepted')) {
@@ -174,6 +179,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       addProduct,
       addToCart,
       removeFromCart,
+      clearCart,
       acceptDelivery,
       completeDelivery,
       toggleCourierAvailability,
@@ -191,6 +197,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       addProduct,
       addToCart,
       removeFromCart,
+      clearCart,
       acceptDelivery,
       completeDelivery,
       toggleCourierAvailability,

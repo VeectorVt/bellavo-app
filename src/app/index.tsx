@@ -4,5 +4,15 @@ import { useMarketplace } from '../context/marketplace-context';
 export default function IndexRoute() {
   const { session } = useMarketplace();
 
-  return <Redirect href={session ? '/dashboard' : '/login'} />;
+  if (!session) return <Redirect href="/login" />;
+
+  return (
+    <Redirect
+      href={
+        session.role === 'customer'
+          ? '/assistant'
+          : '/dashboard'
+      }
+    />
+  );
 }

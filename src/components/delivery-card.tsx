@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { useAppTheme } from '../context/theme-context';
 import type { Delivery } from '../types/marketplace';
 import { formatCurrency } from '../types/marketplace';
 import { Icon } from './icon';
+import { LiveDot, ScalePressable } from './motion';
 
 type DeliveryCardProps = {
   delivery: Delivery;
@@ -21,14 +23,42 @@ export function DeliveryCard({
   actionLabel,
   onAction,
 }: DeliveryCardProps) {
+  const { theme } = useAppTheme();
+  const dark = theme === 'dark';
   const completed = delivery.status === 'delivered';
+  const accepted = delivery.status === 'accepted';
 
   return (
-    <View className="rounded-[20px] border border-white/[0.08] bg-card p-4">
+    <View
+      className={`rounded-[20px] border p-4 ${
+        accepted
+          ? dark
+            ? 'border-accent/40 bg-card'
+            : 'border-accent/35 bg-white'
+          : dark
+            ? 'border-white/[0.08] bg-card'
+            : 'border-[#E9E6DF] bg-white'
+      }`}
+      style={
+        dark
+          ? undefined
+          : {
+              shadowColor: '#000',
+              shadowOpacity: 0.05,
+              shadowRadius: 10,
+              shadowOffset: { width: 0, height: 3 },
+              elevation: 2,
+            }
+      }
+    >
       <View className="flex-row items-center">
-        <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white/[0.06]">
+        <View
+          className={`h-11 w-11 items-center justify-center overflow-hidden rounded-xl ${
+            dark ? 'bg-white/[0.06]' : 'bg-[#F3F1EC]'
+          }`}
+        >
           {completed ? (
-            <Icon name="check" size={18} color="#80D1A5" />
+            <Icon name="check" size={18} color={dark ? '#80D1A5' : '#059669'} />
           ) : (
             <Image
               source={{ uri: delivery.imageUrl }}
@@ -39,47 +69,121 @@ export function DeliveryCard({
           )}
         </View>
         <View className="ml-3 flex-1">
-          <Text className="text-sm font-bold text-white">{delivery.merchant}</Text>
-          <Text className="mt-0.5 text-[10px] text-muted">
+          <Text
+            className={`text-sm font-bold ${
+              dark ? 'text-white' : 'text-[#242424]'
+            }`}
+          >
+            {delivery.merchant}
+          </Text>
+          <Text
+            className={`mt-0.5 text-[10px] ${
+              dark ? 'text-muted' : 'text-[#777777]'
+            }`}
+          >
             Entrega #{delivery.id}
           </Text>
         </View>
-        <Text
-          className={`rounded-full px-2.5 py-1 text-[9px] font-semibold ${
-            delivery.status === 'accepted'
-              ? 'bg-orange-400/10 text-orange-200'
+        <View
+          className={`flex-row items-center gap-1.5 rounded-full px-2.5 py-1 ${
+            accepted
+              ? dark
+                ? 'bg-orange-400/15'
+                : 'bg-orange-50'
               : completed
-                ? 'bg-emerald-400/10 text-emerald-200'
-                : 'bg-white/[0.06] text-stone-300'
+                ? dark
+                  ? 'bg-emerald-400/10'
+                  : 'bg-emerald-50'
+                : dark
+                  ? 'bg-white/[0.06]'
+                  : 'bg-[#F3F1EC]'
           }`}
         >
-          {statusLabels[delivery.status]}
-        </Text>
-      </View>
-
-      <View className="mt-4 flex-row items-center justify-between border-t border-white/[0.07] pt-3">
-        <View className="flex-row items-center gap-1">
-          <Icon name="map-pin" size={14} color="#96938B" />
-          <Text className="text-[11px] text-stone-300">
-            {delivery.neighborhood} · {delivery.distance}
+          {accepted ? <LiveDot color="#FF6A00" size={6} /> : null}
+          <Text
+            className={`text-[9px] font-bold ${
+              accepted
+                ? dark
+                  ? 'text-orange-200'
+                  : 'text-[#C24B00]'
+                : completed
+                  ? dark
+                    ? 'text-emerald-200'
+                    : 'text-emerald-700'
+                  : dark
+                    ? 'text-stone-300'
+                    : 'text-[#555555]'
+            }`}
+          >
+            {statusLabels[delivery.status]}
           </Text>
         </View>
-        <Text className="text-sm font-bold text-white">
+      </View>
+
+      <View
+        className={`mt-4 flex-row items-center justify-between border-t pt-3 ${
+          dark ? 'border-white/[0.07]' : 'border-[#EFEDE8]'
+        }`}
+      >
+        <View className="flex-row items-center gap-1">
+          <Icon name="map-pin" size={14} color={dark ? '#96938B' : '#777777'} />
+          <View>
+            <Text
+              className={`text-[11px] ${
+                dark ? 'text-stone-300' : 'text-[#555555]'
+              }`}
+            >
+              {delivery.neighborhood} · {delivery.distance}
+            </Text>
+            <Text
+              className={`mt-0.5 text-[9px] ${
+                dark ? 'text-muted' : 'text-[#777777]'
+              }`}
+            >
+              {delivery.estimatedArrival ?? 'Entrega local'} · {delivery.itemCount ?? 1} {(delivery.itemCount ?? 1) === 1 ? 'pedido' : 'pedidos'}
+            </Text>
+          </View>
+        </View>
+        <Text
+          className={`text-sm font-bold ${
+            dark ? 'text-white' : 'text-[#242424]'
+          }`}
+        >
           {formatCurrency(delivery.fee)}
         </Text>
       </View>
 
       {actionLabel && onAction ? (
-        <Pressable
+        <ScalePressable
+          scaleTo={0.96}
           accessibilityRole="button"
           onPress={onAction}
           className={`mt-4 h-11 flex-row items-center justify-center gap-2 rounded-xl ${
-            completed ? 'bg-white/[0.05]' : 'bg-accent active:opacity-80'
+            completed
+              ? dark
+                ? 'bg-white/[0.05]'
+                : 'bg-[#F3F1EC]'
+              : 'bg-accent'
           }`}
+          style={
+            completed
+              ? undefined
+              : {
+                  shadowColor: '#FF6A00',
+                  shadowOpacity: 0.3,
+                  shadowRadius: 8,
+                  shadowOffset: { width: 0, height: 3 },
+                  elevation: 3,
+                }
+          }
         >
           <Text
             className={`text-xs font-bold ${
-              completed ? 'text-stone-400' : 'text-white'
+              completed
+                ? dark
+                  ? 'text-stone-400'
+                  : 'text-[#777777]'
+                : 'text-white'
             }`}
           >
             {actionLabel}
@@ -87,7 +191,7 @@ export function DeliveryCard({
           {!completed ? (
             <Icon name="arrow-right" size={15} color="#fff" />
           ) : null}
-        </Pressable>
+        </ScalePressable>
       ) : null}
     </View>
   );
